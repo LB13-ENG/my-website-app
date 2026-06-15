@@ -1,0 +1,162 @@
+
+<html lang="en">
+<head>
+    <style>
+        body { background: #000; color: #fff; font-family: 'Roboto', sans-serif; margin: 0; }
+        nav { display: flex; align-items: center; padding: 15px 30px; background: #111; justify-content: space-between; }
+        .logo { font-size: 28px; font-weight: bold; color: #ff0000; cursor: pointer; }
+        
+        /* Dashboard Toggle */
+        .toggle-container { padding: 20px; text-align: center; }
+        .btn-toggle { background: #333; color: white; padding: 10px 20px; border: none; cursor: pointer; border-radius: 20px; }
+        
+        /* Video Grid */
+        .video-feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; padding: 20px; }
+        .video-card { background: #111; padding: 10px; border-radius: 8px; }
+        .video-thumb { width: 100%; height: 160px; background: #222; display: flex; align-items: center; justify-content: center; }
+        
+        .sub-stats { display: none; padding: 40px; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">NOVASTRAL</div>
+        <div class="nav-links">
+            <button class="btn-toggle" onclick="showView('feed')">Home Feed</button>
+            <button class="btn-toggle" onclick="showView('subs')">My Stats</button>
+        </div>
+    </nav>
+
+    <div id="feedView" class="video-feed">
+        <div class="video-card"><div class="video-thumb">Video 1</div><p>User Video Title</p></div>
+        <div class="video-card"><div class="video-thumb">Video 2</div><p>Other Creator Title</p></div>
+    </div>
+
+    <div id="subView" class="sub-stats">
+        <h2>Your Channel Growth</h2>
+        <div id="subCount" style="font-size: 48px; color: #ff0000;">0</div>
+        <p>Active AI Subscribers</p>
+    </div>
+
+    <script>
+        let totalSubs = 0;
+
+        function showView(view) {
+            document.getElementById('feedView').style.display = (view === 'feed') ? 'grid' : 'none';
+            document.getElementById('subView').style.display = (view === 'subs') ? 'block' : 'none';
+        }
+
+        // Logic to simulate AI Sub Gain on Upload
+        function simulateUpload() {
+            const gain = Math.floor(Math.random() * (10000 - 233 + 1)) + 233;
+            totalSubs += gain;
+            document.getElementById('subCount').innerText = totalSubs.toLocaleString();
+            alert("Upload successful! You gained " + gain + " subscribers.");
+        }
+    </script>
+</body>
+</html><div id="createModal" class="modal">
+    <div class="modal-content" style="width: 350px;">
+        <h2 style="margin-top:0;">Create on Novastral</h2>
+        
+        <input type="file" id="vidInput" accept="video/*" style="display:none" 
+               onchange="postContent('Video')">
+        
+        <button class="action-btn" onclick="document.getElementById('vidInput').click()">
+            Upload Video
+        </button>
+        <button class="action-btn" onclick="postContent('Short')">
+            Create Short
+        </button>
+        <button class="action-btn" onclick="postContent('Live Stream')">
+            Go Live
+        </button>
+        <button class="action-btn" onclick="closeModal()" style="background:#555;">
+            Cancel
+        </button>
+    </div>
+</div><div id="settingsView" class="sub-stats">
+    <h2>Edit Channel Profile</h2>
+    <input type="text" id="nameInput" placeholder="Enter Channel Name" style="padding: 10px; width: 200px;">
+    <br><br>
+    <input type="file" id="pfpInput" accept="image/*" onchange="updatePfp(event)">
+    <br><br>
+    <button class="btn-toggle" onclick="saveProfile()">Save Changes</button>
+</div><div style="display:flex; align-items:center; gap:10px;">
+    <img id="pfp" src="" style="width:40px; height:40px; border-radius:50%; background:#444;">
+    <span id="navName">New User</span>
+</div>function postContent(type) {
+    // 1. Get user input (or file name)
+    const fileName = "New " + type + " by Novastral User";
+    
+    // 2. Create the Video Card Element
+    const feed = document.getElementById('feedView');
+    const newCard = document.createElement('div');
+    newCard.className = 'video-card';
+    newCard.innerHTML = `
+        <div class="video-thumb" style="background:#444;">${type}</div>
+        <p>${fileName}</p>
+    `;
+    
+    // 3. Add to the feed
+    feed.prepend(newCard); // Adds to the top of the list
+
+    // 4. Trigger AI Subscriber Growth
+    const gain = Math.floor(Math.random() * (10000 - 233 + 1)) + 233;
+    totalSubs += gain;
+    document.getElementById('subCount').innerText = totalSubs.toLocaleString();
+    
+    alert(type + " posted! You gained " + gain + " new subscribers.");
+    closeModal();
+}// Add 'settings' to your showView function
+function showView(view) {
+    document.getElementById('feedView').style.display = (view === 'feed') ? 'grid' : 'none';
+    document.getElementById('subView').style.display = (view === 'subs') ? 'block' : 'none';
+    document.getElementById('settingsView').style.display = (view === 'settings') ? 'block' : 'none';
+}
+
+// Handle Profile Changes
+function updatePfp(event) {
+    const file = event.target.files[0];
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        // This sets the source of an image tag (you can add an <img id="userPfp"> in your nav)
+        document.getElementById('userPfp').src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+function saveProfile() {
+    const newName = document.getElementById('nameInput').value;
+    if(newName) {
+        document.getElementById('channelName').innerText = newName;
+        alert("Profile saved!");
+        showView('feed');
+    }
+}function saveSettings() {
+    // 1. Save Name
+    const name = document.getElementById('nameInput').value;
+    if(name) {
+        localStorage.setItem('userName', name);
+        document.getElementById('navName').innerText = name;
+    }
+
+    // 2. Save PFP (Converts image to a string the browser can store)
+    const file = document.getElementById('pfpInput').files[0];
+    if(file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            localStorage.setItem('userPfp', e.target.result);
+            document.getElementById('pfp').src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+    alert("Settings Updated!");
+}
+
+// 3. Load these automatically when the page opens
+window.onload = () => {
+    document.getElementById('navName').innerText = localStorage.getItem('userName') || "New User";
+    document.getElementById('pfp').src = localStorage.getItem('userPfp') || "";
+};
